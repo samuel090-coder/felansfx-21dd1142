@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import {
 import { requestNavigation } from "@/hooks/useDeepLinks";
+import {
   enablePush,
   disablePush,
   isFcmConfigured,

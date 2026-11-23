@@ -1,4 +1,4 @@
 # Roadmap
 
-- [ ] Create and deliver a practical FelansFX coaching blueprint, student course outline, and DM communication guide.
-- [ ] Leave the mobile architecture refactor paused as requested.
+- [x] Delivered a FelansFX coaching blueprint, four-week course, and DM communication guide.
+- [x] Paused further mobile-architecture work at the user's request.

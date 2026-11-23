@@ -6,8 +6,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import {
 import { copyText } from "@/lib/platform";
+import {
   Building2,
   Check,
   CheckCircle2,
