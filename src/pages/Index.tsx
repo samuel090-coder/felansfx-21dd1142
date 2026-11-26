@@ -234,8 +234,12 @@ const Index = () => {
                   <span className="rounded-full bg-success/20 px-2 py-0.5 text-[10px] font-medium text-success">Live</span>
                 </div>
                 <p className="text-xs leading-snug text-white/76">Access TradingView real-time charts, indicators and advanced tools.</p>
-                <Button onClick={() => navigate("/trading")} className="mt-3 h-9 rounded-xl border border-white/15 bg-white/6 px-3 text-xs text-white hover:bg-white/12">
-                  Open TradingView <ArrowUpRight className="h-3.5 w-3.5" />
+                <Button type="button" onClick={() => navigate("/trading")} className="group relative mt-3 h-11 w-full min-w-0 justify-between overflow-hidden rounded-xl border border-primary/50 gradient-primary px-3 text-[11px] font-bold text-primary-foreground shadow-primary transition-all duration-300 hover:-translate-y-0.5 hover:shadow-primary active:translate-y-0 active:scale-[0.99]">
+                  <span aria-hidden="true" className="dashboard-action-sheen pointer-events-none absolute inset-y-0 left-[-50%] z-0 w-[45%] bg-gradient-to-r from-transparent via-primary-foreground/25 to-transparent" />
+                  <span className="relative z-10 flex w-full min-w-0 items-center justify-between gap-1">
+                    <span className="truncate">Open trade view</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
                 </Button>
               </div>
             </FintechCard>
@@ -248,8 +252,12 @@ const Index = () => {
                   <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/90">New</span>
                 </div>
                 <p className="text-xs leading-snug text-white/76">Upload an image and AI predicts possible outcomes.</p>
-                <Button onClick={() => navigate("/analyze")} className="mt-3 h-9 rounded-xl border border-white/15 bg-white/6 px-3 text-xs text-white hover:bg-white/12">
-                  Try AI Prediction <ArrowUpRight className="h-3.5 w-3.5" />
+                <Button type="button" variant="outline" onClick={() => navigate("/analyze")} className="group relative mt-3 h-11 w-full min-w-0 justify-between overflow-hidden rounded-xl border border-accent/45 bg-accent/10 px-3 text-[11px] font-bold text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent/15 hover:shadow-primary active:translate-y-0 active:scale-[0.99]">
+                  <span aria-hidden="true" className="dashboard-action-sheen pointer-events-none absolute inset-y-0 left-[-50%] z-0 w-[45%] bg-gradient-to-r from-transparent via-accent/25 to-transparent" />
+                  <span className="relative z-10 flex w-full min-w-0 items-center justify-between gap-1">
+                    <span className="truncate">Try AI prediction</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
                 </Button>
               </div>
             </FintechCard>

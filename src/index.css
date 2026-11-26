@@ -244,6 +244,26 @@
   .animate-bounce-slow {
     animation: bounce-slow 2s ease-in-out infinite;
   }
+
+  @keyframes dashboard-action-sheen {
+    0%, 52% {
+      transform: translateX(0) skewX(-18deg);
+    }
+    78%, 100% {
+      transform: translateX(400%) skewX(-18deg);
+    }
+  }
+
+  .dashboard-action-sheen {
+    animation: dashboard-action-sheen 5.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dashboard-action-sheen {
+      animation: none;
+      display: none;
+    }
+  }
 }
 
 ::-webkit-scrollbar {
