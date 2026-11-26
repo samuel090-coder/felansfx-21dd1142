@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { sendEmail } from "@/lib/sendEmail";
 import { formatDistanceToNow } from "date-fns";
+import { getPublicProfiles } from "@/lib/publicProfiles";
 
 const SendFunds = () => {
   const { user } = useAuth();
@@ -46,11 +47,8 @@ const SendFunds = () => {
     setSearchQuery(q);
     if (q.length < 2) { setSearchResults([]); return; }
     setSearching(true);
-    const { data } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url")
-      .or(`full_name.ilike.%${q}%,display_id.ilike.%${q}%`)
-      .neq("user_id", user?.id || "")
-      .limit(10);
-    setSearchResults(data || []);
+    const data = await getPublicProfiles({ search: q, limit: 10 });
+    setSearchResults(data.filter(profile => profile.user_id !== user?.id));
     setSearching(false);
   };
 
@@ -81,8 +79,8 @@ const SendFunds = () => {
   const loadProfiles = async (uids: string[]) => {
     const needed = uids.filter(id => !profiles[id]);
     if (needed.length === 0) return;
-    const { data } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").in("user_id", needed);
-    if (data) {
+    const data = await getPublicProfiles({ userIds: needed });
+    if (data.length > 0) {
       const pm: Record<string, any> = {};
       data.forEach(p => { pm[p.user_id] = p; });
       setProfiles(prev => ({ ...prev, ...pm }));

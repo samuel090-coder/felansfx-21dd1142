@@ -4,20 +4,24 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/lib/supabase";
+import { getPublicProfiles, getPublicProfile } from "@/lib/publicProfiles";
 import { useAuth } from "@/hooks/useAuth";
 import { TradePreviewCard } from "./TradePreviewCard";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
-import { sendEmail } from "@/lib/sendEmail";
 import { cn } from "@/lib/utils";
 import { shareLink } from "@/lib/platform";
 import { buildLink } from "@/config/app";
 
 async function notifyPostAuthor(type: "post_liked" | "post_commented", postUserId: string, fromUserId: string, postId: string, extra: Record<string, any> = {}) {
   if (postUserId === fromUserId) return;
-  const { data: ownerProfile } = await supabase.from("profiles").select("email").eq("user_id", postUserId).maybeSingle();
-  if (!ownerProfile?.email) return;
-  sendEmail({ type, userEmail: ownerProfile.email, userId: fromUserId, shortId: postId, data: extra });
+  const comment = typeof extra.comment === "string" ? extra.comment.slice(0, 120) : "";
+  const note = type === "post_liked"
+    ? "Someone liked your community post."
+    : `Someone commented on your community post${comment ? `: ${comment}` : ""}.`;
+  await supabase.functions.invoke("notify-activity", {
+    body: { type, target_user_id: postUserId, note: `${note} (${postId})` },
+  });
 }
 
 const CATEGORY_META: Record<string, { label: string; icon: any; className: string }> = {
@@ -60,13 +64,13 @@ export const PostCard = ({ post, onRefresh, isAdmin = false }: Props) => {
   const [taggedProfiles, setTaggedProfiles] = useState<any[]>([]);
 
   useEffect(() => {
-    supabase.from("profiles").select("full_name, display_id, avatar_url").eq("user_id", post.user_id).maybeSingle().then(({ data }) => setProfile(data));
+    getPublicProfile(post.user_id).then(setProfile);
     supabase.from("kyc_verifications").select("status").eq("user_id", post.user_id).eq("status", "approved").maybeSingle().then(({ data }) => setIsVerified(!!data));
     if (user) {
       supabase.from("post_likes").select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle().then(({ data }) => setLiked(!!data));
     }
     if (post.tagged_user_ids?.length) {
-      supabase.from("profiles").select("user_id, full_name, display_id").in("user_id", post.tagged_user_ids).then(({ data }) => setTaggedProfiles(data || []));
+      getPublicProfiles({ userIds: post.tagged_user_ids }).then(setTaggedProfiles);
     }
   }, [post, user]);
 
@@ -86,10 +90,10 @@ export const PostCard = ({ post, onRefresh, isAdmin = false }: Props) => {
     const { data } = await supabase.from("post_comments").select("*").eq("post_id", post.id).order("created_at", { ascending: true });
     if (data) {
       const userIds = [...new Set(data.map(c => c.user_id))];
-      const { data: profiles } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").in("user_id", userIds);
+      const profiles = await getPublicProfiles({ userIds });
       const { data: kycData } = await supabase.from("kyc_verifications").select("user_id, status").in("user_id", userIds).eq("status", "approved");
       const verifiedSet = new Set((kycData || []).map(k => k.user_id));
-      const profileMap = Object.fromEntries((profiles || []).map(p => [p.user_id, p]));
+      const profileMap = Object.fromEntries(profiles.map(p => [p.user_id, p]));
       setComments(data.map(c => ({ ...c, profile: profileMap[c.user_id], isVerified: verifiedSet.has(c.user_id) })));
     }
   };

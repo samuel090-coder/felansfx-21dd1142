@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import { shareLink, copyText } from "@/lib/platform";
 import { buildLink } from "@/config/app";
 import { formatCurrency } from "@/lib/currency";
+import { getPublicProfile } from "@/lib/publicProfiles";
 
 interface TradeRecord {
   id: string;
@@ -47,11 +48,7 @@ const TradeDetail = () => {
         .maybeSingle();
       if (data) {
         setTrade(data);
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name, display_id")
-          .eq("user_id", data.user_id)
-          .maybeSingle();
+        const profile = await getPublicProfile(data.user_id);
         setTraderName(profile?.full_name || profile?.display_id || "Trader");
       }
       setLoading(false);

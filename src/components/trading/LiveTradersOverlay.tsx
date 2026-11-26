@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { getPublicProfiles } from "@/lib/publicProfiles";
 
 interface LiveTrader {
   id: string;
@@ -57,12 +58,9 @@ export const LiveTradersOverlay = ({
       if (positions && positions.length > 0) {
         // Fetch profiles for these users
         const userIds = [...new Set(positions.map(p => p.user_id))];
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("user_id, avatar_url, full_name, display_id")
-          .in("user_id", userIds);
+        const profiles = await getPublicProfiles({ userIds });
 
-        const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
+        const profileMap = new Map(profiles.map(p => [p.user_id, p]));
 
         const traders: LiveTrader[] = positions.map(pos => {
           const profile = profileMap.get(pos.user_id);

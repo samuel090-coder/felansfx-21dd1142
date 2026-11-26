@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
+import { getPublicProfiles, getPublicProfile } from "@/lib/publicProfiles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -133,12 +134,10 @@ const ChatRoom = () => {
       setMessages(data);
       const uids = [...new Set(data.map(m => m.user_id))];
       if (uids.length > 0) {
-        const { data: profs } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").in("user_id", uids);
-        if (profs) {
-          const pm: Record<string, any> = {};
-          profs.forEach(p => { pm[p.user_id] = p; });
-          setProfiles(prev => ({ ...prev, ...pm }));
-        }
+        const profs = await getPublicProfiles({ userIds: uids });
+        const pm: Record<string, any> = {};
+        profs.forEach(p => { pm[p.user_id] = p; });
+        setProfiles(prev => ({ ...prev, ...pm }));
         // Fetch KYC verification status
         const { data: kycData } = await supabase.from("kyc_verifications").select("user_id").in("user_id", uids).eq("status", "approved");
         if (kycData) {
@@ -153,7 +152,7 @@ const ChatRoom = () => {
   };
 
   const loadProfileById = async (userId: string) => {
-    const { data } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").eq("user_id", userId).maybeSingle();
+    const data = await getPublicProfile(userId);
     if (data) setProfiles(prev => ({ ...prev, [userId]: data }));
     const { data: kyc } = await supabase.from("kyc_verifications").select("user_id").eq("user_id", userId).eq("status", "approved").maybeSingle();
     if (kyc) setVerifiedUsers(prev => new Set(prev).add(userId));
@@ -165,8 +164,8 @@ const ChatRoom = () => {
     if (data) {
       const uids = data.map(m => m.user_id);
       if (uids.length > 0) {
-        const { data: profs } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").in("user_id", uids);
-        setMembers((profs || []).map(p => ({ ...p, member: data.find(m => m.user_id === p.user_id) })));
+        const profs = await getPublicProfiles({ userIds: uids });
+        setMembers(profs.map(p => ({ ...p, member: data.find(m => m.user_id === p.user_id) })));
       }
     }
     const { data: blocked } = await supabase.from("chat_room_blocked_users").select("*").eq("room_id", roomId);
@@ -176,8 +175,8 @@ const ChatRoom = () => {
       const { data: reqs } = await supabase.from("room_join_requests").select("*").eq("room_id", roomId).eq("status", "pending");
       if (reqs && reqs.length > 0) {
         const uids = reqs.map(r => r.user_id);
-        const { data: profs } = await supabase.from("profiles").select("user_id, full_name, display_id, avatar_url").in("user_id", uids);
-        const pm = Object.fromEntries((profs || []).map(p => [p.user_id, p]));
+        const profs = await getPublicProfiles({ userIds: uids });
+        const pm = Object.fromEntries(profs.map(p => [p.user_id, p]));
         setJoinRequests(reqs.map(r => ({ ...r, profile: pm[r.user_id] })));
       } else {
         setJoinRequests([]);
@@ -251,18 +250,16 @@ const ChatRoom = () => {
     } else {
       toast.success("Request declined");
     }
-    // Email the requester
+    // Notify the requester without exposing their email address.
     try {
-      const { data: requester } = await supabase.from("profiles").select("email, full_name").eq("user_id", userId).maybeSingle();
-      if (requester?.email) {
-        const { sendEmail } = await import("@/lib/sendEmail");
-        sendEmail({
+      await supabase.functions.invoke("notify-activity", {
+        body: {
           type: approve ? "room_join_approved" : "room_join_declined",
-          userEmail: requester.email,
-          userId,
-          data: { room_name: room?.name, room_id: roomId },
-        });
-      }
+          target_user_id: userId,
+          room_name: room?.name,
+          note: `Your request to join ${room?.name || "the room"} was ${approve ? "approved" : "declined"}.`,
+        },
+      });
     } catch {}
     loadMembers();
   };

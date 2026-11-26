@@ -1970,6 +1970,7 @@ export type Database = {
         Args: { p_notes?: string; p_purchase_id: string }
         Returns: Json
       }
+      can_view_room_members: { Args: { p_room_id: string }; Returns: boolean }
       complete_payment_intent: { Args: { p_reference: string }; Returns: Json }
       credit_user_wallet: {
         Args: { p_amount: number; p_user_id: string }
@@ -2002,6 +2003,15 @@ export type Database = {
       deduct_user_wallet: {
         Args: { p_amount: number; p_user_id: string }
         Returns: boolean
+      }
+      get_public_profiles: {
+        Args: { p_limit?: number; p_search?: string; p_user_ids?: string[] }
+        Returns: {
+          avatar_url: string
+          display_id: string
+          full_name: string
+          user_id: string
+        }[]
       }
       has_role: {
         Args: {
