@@ -105,12 +105,6 @@ const Withdraw = () => {
   useEffect(() => {
     const fetchBanks = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke('verify-bank-account', {
-          body: {},
-          headers: {},
-        });
-        
-        // Use query param approach for list-banks
         const response = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-bank-account?action=list-banks`,
           {
@@ -123,8 +117,14 @@ const Withdraw = () => {
         );
         
         const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to load banks');
+        }
+
         if (result.success && result.banks) {
           setBanks(result.banks);
+        } else {
+          throw new Error(result.error || 'Failed to load banks');
         }
       } catch (error) {
         console.error('Error fetching banks:', error);
