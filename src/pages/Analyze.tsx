@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { SymbolSelect } from "@/components/analysis/SymbolSelect";
 import { ChartUploadGuide } from "@/components/analysis/ChartUploadGuide";
 import { supabase, uploadFile } from "@/lib/supabase";
+import { formatWalletCharge } from "@/lib/currency";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -355,7 +356,7 @@ const Analyze = () => {
                   <div>
                     <p className="text-sm font-medium">Insufficient Balance</p>
                     <p className="text-xs text-muted-foreground">
-                      You need ${analysisCost} for analysis. Current: ${wallet.balance.toFixed(2)}
+                      You need {formatWalletCharge(analysisCost)} for analysis. Current: {formatWalletCharge(wallet.balance)}
                     </p>
                   </div>
                 </CardContent>
@@ -374,7 +375,7 @@ const Analyze = () => {
                   Analyzing...
                 </div>
               ) : (
-                `Analyze (${analysisCost} credits)`
+                `Analyze (${formatWalletCharge(analysisCost)})`
               )}
             </Button>
 

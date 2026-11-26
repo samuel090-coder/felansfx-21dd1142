@@ -15,7 +15,7 @@ import { LoadingScreen } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
-import { formatCurrency } from "@/lib/currency";
+import { formatCurrency, formatWalletCharge } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { FintechCard } from "@/components/ui/fintech";
 
@@ -119,7 +119,6 @@ const Index = () => {
     .toUpperCase();
   const balance = wallet?.balance || 0;
   const buyingPower = balance;
-  const usdApprox = balance * 0.00063;
   const delta = Math.max(12480, Math.round(balance * 0.0116));
   const updateTime = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
@@ -353,9 +352,8 @@ const Index = () => {
           </div>
 
           <p className="mt-4 text-center text-[10px] text-white/40">
-            Analysis cost: {formatCurrency(parseFloat(settings.analysis_cost) / 0.00063, "NGN")} per analysis.
+            Analysis cost: {formatWalletCharge(parseFloat(settings.analysis_cost))} per analysis.
           </p>
-          <p className="mt-1 text-center text-[10px] text-white/34">≈ {formatCurrency(usdApprox, 'USD')} equivalent shown for quick context</p>
         </div>
       </div>
     </AppLayout>

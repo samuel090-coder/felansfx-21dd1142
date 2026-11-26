@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { shareLink, copyText } from "@/lib/platform";
 import { buildLink } from "@/config/app";
+import { formatCurrency } from "@/lib/currency";
 
 interface TradeRecord {
   id: string;
@@ -59,6 +60,7 @@ const TradeDetail = () => {
   }, [id]);
 
   const isWin = trade && trade.pnl > 0;
+  const tradeCurrency = trade?.account_type === "demo" ? "USD" : "NGN";
   const tradeUrl = buildLink(`/trade/${id}`);
 
   const handleShare = async () => {
@@ -94,7 +96,7 @@ const TradeDetail = () => {
             <div className={`text-center py-4 rounded-xl ${isWin ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
               <p className="text-sm text-muted-foreground">Profit / Loss</p>
               <p className={`text-3xl font-bold ${isWin ? 'text-green-500' : 'text-red-500'}`}>
-                {isWin ? '+' : ''}{trade.pnl.toFixed(2)}
+                {isWin ? '+' : trade.pnl < 0 ? '-' : ''}{formatCurrency(Math.abs(trade.pnl), tradeCurrency)}
               </p>
               <p className={`text-sm ${isWin ? 'text-green-400' : 'text-red-400'}`}>
                 {isWin ? '+' : ''}{trade.pnl_percent.toFixed(1)}%
@@ -112,7 +114,7 @@ const TradeDetail = () => {
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <p className="text-muted-foreground">Amount</p>
-                <p className="font-semibold">${trade.amount.toFixed(2)}</p>
+                <p className="font-semibold">{formatCurrency(trade.amount, tradeCurrency)}</p>
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <p className="text-muted-foreground">Duration</p>

@@ -83,6 +83,14 @@ export function formatCurrency(
   return showSymbol ? `${currency.symbol}${formattedAmount}` : formattedAmount;
 }
 
+/** Format amounts charged from the NGN wallet, regardless of display preferences. */
+export function formatWalletCharge(
+  amount: number,
+  options: { decimals?: number } = {}
+): string {
+  return formatCurrency(amount, "NGN", options);
+}
+
 /**
  * Format NGN amount and show both NGN and USD equivalent
  */
