@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795713574772,
+      "tag": "0000_secure_selected_profile_chat_and_storage_access",
+      "breakpoints": true
+    }
+  ]
+}
